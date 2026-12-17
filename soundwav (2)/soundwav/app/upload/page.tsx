@@ -8,7 +8,7 @@ import { useApp } from "@/components/AppProviders";
 import { supabase, isSupabaseConfigured } from "@/lib/supabase";
 
 const MAX_AUDIO_SIZE = 100 * 1024 * 1024;
-const AUDIO_EXTENSIONS = /\\.(mp3|wav|flac|m4a|aac|ogg|oga|opus|webm)$/i;
+const AUDIO_EXTENSIONS = /\.(mp3|wav|flac|m4a|aac|ogg|oga|opus|webm)$/i;
 
 function audioFileProblem(file: File) {
   if (!file.type.startsWith("audio/") && !AUDIO_EXTENSIONS.test(file.name)) return "Choose an audio file such as MP3, WAV, FLAC, M4A, or OGG.";
@@ -17,7 +17,7 @@ function audioFileProblem(file: File) {
 }
 
 function filenameAsTitle(filename: string) {
-  return filename.replace(/\\.[^.]+$/, "").replace(/[_-]+/g, " ").trim();
+  return filename.replace(/\.[^.]+$/, "").replace(/[_-]+/g, " ").trim();
 }
 
 function audioContentType(file: File) {
