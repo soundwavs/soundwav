@@ -1,0 +1,14 @@
+"use client";
+import { Account, Client, ID, Permission, Query, Role, Storage, TablesDB } from "appwrite";
+const endpoint = process.env.NEXT_PUBLIC_APPWRITE_ENDPOINT || "";
+const projectId = process.env.NEXT_PUBLIC_APPWRITE_PROJECT_ID || "";
+export const isAppwriteConfigured = Boolean(endpoint && projectId);
+const client = isAppwriteConfigured ? new Client().setEndpoint(endpoint).setProject(projectId) : null;
+export const account = client ? new Account(client) : null;
+export const tablesDB = client ? new TablesDB(client) : null;
+export const storage = client ? new Storage(client) : null;
+export { ID, Permission, Query, Role };
+export const DATABASE_ID = process.env.NEXT_PUBLIC_APPWRITE_DATABASE_ID || "wav";
+export const PROFILES_TABLE_ID = process.env.NEXT_PUBLIC_APPWRITE_PROFILES_TABLE_ID || "profiles";
+export const TRACKS_TABLE_ID = process.env.NEXT_PUBLIC_APPWRITE_TRACKS_TABLE_ID || "tracks";
+export const MEDIA_BUCKET_ID = process.env.NEXT_PUBLIC_APPWRITE_MEDIA_BUCKET_ID || "wav-media";
