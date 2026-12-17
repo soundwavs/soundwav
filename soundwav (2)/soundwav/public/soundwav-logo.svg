@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 80" role="img" aria-label="Soundwav">
+  <g fill="#2f8cff" transform="translate(4 12)">
+    <rect x="0" y="24" width="5" height="16" rx="2.5"/><rect x="10" y="15" width="5" height="34" rx="2.5"/><rect x="20" y="7" width="5" height="50" rx="2.5"/><rect x="30" y="0" width="5" height="64" rx="2.5"/><rect x="40" y="7" width="5" height="50" rx="2.5"/><rect x="50" y="15" width="5" height="34" rx="2.5"/><rect x="60" y="24" width="5" height="16" rx="2.5"/>
+  </g>
+  <text x="88" y="55" fill="#f4f2ef" font-family="Arial, Helvetica, sans-serif" font-size="48" font-weight="700" letter-spacing="-2">sound<tspan fill="#2f8cff">wav</tspan></text>
+</svg>
