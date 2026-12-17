@@ -1,68 +1,88 @@
 # Soundwav
 
-Soundwav is an independent music-sharing web app starter built with Next.js, React, and Supabase. Its layout takes inspiration from the supplied music-platform screenshots while using original Soundwav branding and styling.
+Soundwav is a music-sharing platform built with Next.js, React, TypeScript, and Supabase. Users create an account, publish tracks, discover independent artists, and listen through a persistent player.
 
-## What is included
+## Deploy to Vercel
 
-- Dark discovery home with genre shelves, recently uploaded tracks, and artist discovery.
-- Artist profiles with a wide banner, circular avatar, tabs, track list, and play/like statistics.
-- Account creation and sign-in with email/password.
-- Upload form for audio, cover artwork, genre, tags, and description. Tracks publish publicly in this MVP.
-- Artist profile editor for display name, bio, avatar, and banner.
-- Persistent bottom audio player.
-- A Supabase SQL setup file with tables, row-level security, profile creation trigger, play counter, storage buckets, and storage policies.
+The Next.js app lives in **`soundwav (2)/soundwav`** inside this repository.
 
-## Important: GitHub vs. music storage
+1. Open [Vercel](https://vercel.com/new) and import **`soundwavs/soundwav`** from GitHub.
+2. In the project configuration, set **Root Directory** to `soundwav (2)/soundwav`. This is important because the Next.js app is nested in the repository.
+3. Keep **Framework Preset** set to **Next.js**. Use the defaults for the build and output settings:
+   - Install command: `npm install`
+   - Build command: `npm run build`
+   - Output directory: leave blank (Vercel detects Next.js automatically).
+4. Add the environment variables below for **Production**, **Preview**, and **Development**.
+5. Deploy. Vercel will build the app and provide a `.vercel.app` URL.
+6. Configure the Supabase authentication URLs as described below, then redeploy if you changed any environment variables.
 
-GitHub stores the app's source code. It should **not** store listeners' uploaded MP3/WAV files. Soundwav stores the audio and image files in Supabase Storage, and stores track/profile information in Supabase Postgres.
+After the first import, Vercel automatically creates Preview Deployments for pull requests and deploys the connected production branch (normally `main`) when it receives new commits.
 
-## Run Soundwav locally
+### Required Vercel environment variables
 
-1. Install Node.js 20.9 or newer.
-2. Create a free Supabase project at https://supabase.com.
-3. In Supabase, open **SQL Editor**, paste all of `supabase/schema.sql`, and run it.
-4. In Supabase **Project Settings → API**, copy the Project URL and anon/public key.
-5. Copy `.env.example` to `.env.local` and fill in:
+Copy the names from `.env.example` and enter the values from your Supabase project:
 
-   ```env
-   NEXT_PUBLIC_SUPABASE_URL=https://YOUR-PROJECT.supabase.co
-   NEXT_PUBLIC_SUPABASE_ANON_KEY=YOUR_SUPABASE_ANON_KEY
-   ```
+| Variable | Value |
+| --- | --- |
+| `NEXT_PUBLIC_SUPABASE_URL` | Supabase Project URL |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Supabase anon/public key |
 
-6. In the project folder, run:
+These are public client-side Supabase credentials. **Never put a Supabase service-role key in a `NEXT_PUBLIC_*` variable or commit secret keys to GitHub.**
 
-   ```bash
-   npm install
-   npm run dev
-   ```
+### Supabase configuration
 
-7. Open http://localhost:3000, create an account, then visit **Upload**.
+1. Create a Supabase project at [supabase.com](https://supabase.com).
+2. Open **SQL Editor** and run the complete `supabase/schema.sql` file from this project directory.
+3. Open **Project Settings → API** and copy the Project URL and anon/public key into Vercel.
+4. In **Authentication → URL Configuration**, set the Site URL to your Vercel production URL (for example, `https://your-project.vercel.app`).
+5. Add your local and deployed URLs to the Redirect URLs allowlist, such as:
+   - `http://localhost:3000/**`
+   - `https://your-project.vercel.app/**`
+   - Any custom production domain you attach to Vercel.
 
-The SQL creates the `audio`, `artwork`, and `profile-media` public buckets and limits audio uploads to 100 MB per file. This starter publishes tracks publicly; do not treat hidden/unlisted URLs as private media. Increase the storage limits in Supabase if your project plan supports larger files.
+The SQL setup creates the `audio`, `artwork`, and `profile-media` Storage buckets and the database policies used by the app. Audio and image files live in Supabase Storage, not in GitHub or Vercel's deployment bundle.
 
-## Put it on GitHub
+## Run locally
 
-1. Create a new empty repository named `soundwav` on https://github.com.
-2. Open a terminal in this project folder and run:
+Requirements: Node.js 20.9 or newer.
 
-   ```bash
-   git init
-   git add .
-   git commit -m "Build Soundwav music sharing app"
-   git branch -M main
-   git remote add origin https://github.com/YOUR-USERNAME/soundwav.git
-   git push -u origin main
-   ```
+From the app directory:
 
-3. In Vercel, choose **Add New → Project**, import your `soundwav` GitHub repository, and deploy it.
-4. In Vercel project settings, add the same `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` environment variables, then redeploy.
-5. In Supabase **Authentication → URL Configuration**, set your Site URL to your deployed Vercel URL and add the local/deployed URLs to the Redirect URLs list.
+```bash
+cd "soundwav (2)/soundwav"
+npm install
+cp .env.example .env.local
+```
 
-## Notes before launching publicly
+Fill in the two Supabase values in `.env.local`, then run:
 
-- This is an MVP starter, not a fully moderated commercial streaming service.
-- Add an artist support/contact flow, copyright reporting process, privacy policy, terms, abuse reporting, and moderation before opening it to the public.
-- Set sensible upload limits and review allowed file types in Supabase Storage.
-- Only upload or distribute audio you own or have permission to share.
-- The profile `Popular tracks`, `Tracks`, and `All` tabs are backed by uploaded tracks. Albums, playlists, and reposts are visual navigation placeholders for a future release.
-- Likes are displayed as a field, but a complete like/unlike system is not included in this first MVP.
+```bash
+npm run dev
+```
+
+Open [http://localhost:3000](http://localhost:3000).
+
+## GitHub Actions
+
+The repository includes a CI workflow that installs dependencies, runs TypeScript checking, and builds the Next.js app on pushes and pull requests. It uses placeholder-safe build settings; real Supabase credentials belong in Vercel and local environment files, not in GitHub source.
+
+## Project layout
+
+```
+soundwav (2)/soundwav/
+  app/                 Next.js pages and styles
+  components/          Shared navigation, player, and track UI
+  lib/                 Supabase client and TypeScript types
+  public/               Brand assets
+  supabase/schema.sql   Database, RLS, and storage setup
+  .env.example          Required environment variable names
+  vercel.json           Vercel framework/build configuration
+```
+
+## Before launching publicly
+
+This is an actively developed MVP. Before opening it to a large public audience, complete and test all account, track ownership, likes, moderation, privacy, copyright/takedown, and abuse-reporting flows. Only upload music you own or have permission to distribute. Set storage size limits appropriate for your Supabase plan and audience.
+
+## Moving the project to another GitHub repository
+
+The app is portable: import the repository into Vercel and select the app directory as the Root Directory. To move the app to a new repository, preserve the contents of `soundwav (2)/soundwav`, then import that repository into Vercel with its project Root Directory set to `.` if those files are at the new repository root.
