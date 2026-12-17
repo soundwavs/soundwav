@@ -3,10 +3,13 @@ import Link from "next/link";
 export function Brand({ compact = false }: { compact?: boolean }) {
   return (
     <Link href="/" className={`brand ${compact ? "brand-compact" : ""}`} aria-label="Soundwav home">
-      <span className="brand-mark" aria-hidden="true">
-        <i /><i /><i /><i /><i /><i /><i />
-      </span>
-      {!compact && <span className="brand-word">sound<span>wav</span></span>}
+      <img
+        src="/wav-logo.webp"
+        alt="Wav"
+        width={299}
+        height={70}
+        style={{ display: "block", width: compact ? 142 : 176, height: "auto", objectFit: "contain" }}
+      />
     </Link>
   );
 }
