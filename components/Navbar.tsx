@@ -36,7 +36,7 @@ export default function Navbar() {
           <Link href="/library" onClick={() => setMobileOpen(false)}>Library</Link>
         </nav>
         <form className="search-form" onSubmit={submitSearch}>
-          <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search tracks..." aria-label="Search tracks and artists" />
+          <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search tracks & artists..." aria-label="Search tracks and artists" />
           <button type="submit" aria-label="Search"><Search size={18} /></button>
         </form>
         <div className="top-actions">

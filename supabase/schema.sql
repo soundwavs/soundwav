@@ -1,4 +1,5 @@
--- Run this entire file in Supabase Dashboard → SQL Editor.
+-- Re-runnable Wav database setup. Safe for existing accounts and tracks.
+-- Run in Supabase Dashboard → SQL Editor.
 
 create table if not exists public.profiles (
   id uuid primary key references auth.users(id) on delete cascade,
@@ -29,6 +30,13 @@ create table if not exists public.tracks (
 create index if not exists tracks_public_created_idx on public.tracks (visibility, created_at desc);
 create index if not exists tracks_user_created_idx on public.tracks (user_id, created_at desc);
 
+-- Grants are required as well as RLS policies. These do not bypass RLS.
+grant usage on schema public to anon, authenticated;
+grant select on public.profiles to anon, authenticated;
+grant update on public.profiles to authenticated;
+grant select on public.tracks to anon, authenticated;
+grant insert, update, delete on public.tracks to authenticated;
+
 alter table public.profiles enable row level security;
 alter table public.tracks enable row level security;
 
@@ -46,6 +54,7 @@ create policy "Users can update their own tracks" on public.tracks for update us
 drop policy if exists "Users can delete their own tracks" on public.tracks;
 create policy "Users can delete their own tracks" on public.tracks for delete using (auth.uid() = user_id);
 
+-- Automatically create a profile for each new Auth account.
 create or replace function public.create_profile_for_new_user()
 returns trigger
 language plpgsql
@@ -55,15 +64,27 @@ as $$
 declare
   base_username text;
 begin
-  base_username := lower(regexp_replace(coalesce(new.raw_user_meta_data->>'username', split_part(coalesce(new.email, 'artist'), '@', 1)), '[^a-zA-Z0-9_]', '', 'g'));
+  base_username := lower(regexp_replace(
+    coalesce(new.raw_user_meta_data->>'username', split_part(coalesce(new.email, 'artist'), '@', 1)),
+    '[^a-zA-Z0-9_]', '', 'g'
+  ));
   base_username := left(coalesce(nullif(base_username, ''), 'artist'), 24);
+
   begin
     insert into public.profiles (id, username, display_name)
-    values (new.id, base_username, coalesce(nullif(new.raw_user_meta_data->>'display_name', ''), base_username));
+    values (
+      new.id,
+      base_username,
+      coalesce(nullif(trim(new.raw_user_meta_data->>'display_name'), ''), base_username)
+    );
   exception when unique_violation then
-    base_username := left(base_username, 18) || '_' || substr(new.id::text, 1, 5);
+    base_username := left(base_username, 15) || '_' || substr(replace(new.id::text, '-', ''), 1, 8);
     insert into public.profiles (id, username, display_name)
-    values (new.id, base_username, coalesce(nullif(new.raw_user_meta_data->>'display_name', ''), base_username));
+    values (
+      new.id,
+      base_username,
+      coalesce(nullif(trim(new.raw_user_meta_data->>'display_name'), ''), base_username)
+    );
   end;
   return new;
 end;
@@ -85,10 +106,7 @@ $$;
 revoke all on function public.increment_track_play(uuid) from public;
 grant execute on function public.increment_track_play(uuid) to anon, authenticated;
 
--- Create these 3 PUBLIC buckets in Storage (Dashboard → Storage) with the exact names:
--- audio, artwork, profile-media
--- Then run the storage policies below.
-
+-- Storage buckets and policies used by audio uploads and profile artwork.
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
 values
   ('audio', 'audio', true, 104857600, array['audio/mpeg','audio/wav','audio/x-wav','audio/mp4','audio/aac','audio/ogg','audio/flac','audio/webm']),
@@ -96,11 +114,8 @@ values
   ('profile-media', 'profile-media', true, 10485760, array['image/png','image/jpeg','image/webp'])
 on conflict (id) do update set public = excluded.public, file_size_limit = excluded.file_size_limit, allowed_mime_types = excluded.allowed_mime_types;
 
--- Anyone can listen to/view public media.
 drop policy if exists "Public can read Soundwav media" on storage.objects;
 create policy "Public can read Soundwav media" on storage.objects for select using (bucket_id in ('audio','artwork','profile-media'));
-
--- Signed-in users can only add, change, or remove files inside their own UUID folder.
 drop policy if exists "Users upload into their own Soundwav folder" on storage.objects;
 create policy "Users upload into their own Soundwav folder" on storage.objects for insert to authenticated with check (bucket_id in ('audio','artwork','profile-media') and (storage.foldername(name))[1] = auth.uid()::text);
 drop policy if exists "Users update their own Soundwav files" on storage.objects;

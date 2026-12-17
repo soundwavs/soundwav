@@ -4,10 +4,10 @@ export function Brand({ compact = false }: { compact?: boolean }) {
   return (
     <Link href="/" className={`brand ${compact ? "brand-compact" : ""}`} aria-label="Soundwav home">
       <img
-        src="/wav-logo.webp"
-        alt="Wav"
-        width={299}
-        height={70}
+        src="/wav-logo.png"
+        alt="Wav logo"
+        width={300}
+        height={71}
         style={{ display: "block", width: compact ? 142 : 176, height: "auto", objectFit: "contain" }}
       />
     </Link>
