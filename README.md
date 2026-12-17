@@ -1,42 +1,86 @@
 # Wav
 
-Wav is an independent music-sharing platform built with Next.js, React, TypeScript, and Supabase. Anyone with an account can publish tracks, discover artists, and listen through a persistent player.
+Wav is an independent music-sharing site built with Next.js and Appwrite. It is designed to run on **Appwrite Sites** from this GitHub repository. Visitors do not need a Vercel or Appwrite account to browse Wav or create Wav accounts.
 
-## Deploy to Vercel
+## 1. Create the free Appwrite project (one-time owner setup)
 
-This repository now contains the Next.js application at the **repository root**. This avoids nested folder paths and makes the project straightforward to import into Vercel.
+1. Open [Appwrite Cloud](https://cloud.appwrite.io/) and create a free account.
+2. Create a project named **Wav**.
+3. Open **Overview → Add platform → Web**. Add `localhost` for local development and the public Appwrite Sites hostname after the site is created.
+4. Open **Auth → Settings** and enable **Email / Password**. Email verification can stay off for the simple signup flow.
 
-1. Open [Vercel New Project](https://vercel.com/new) and import [soundwavs/soundwav](https://github.com/soundwavs/soundwav).
-2. In **Project Settings → Build and Deployment**, set **Framework Preset** to **Next.js**.
-3. Set **Root Directory** to the repository root: clear the Root Directory field / leave it blank. Do not use the old `soundwav (2)/soundwav` path.
-4. Leave **Install Command**, **Build Command**, and **Output Directory** on their Next.js defaults. The root `package.json` includes `build` and `typecheck` scripts.
-5. Add the two Supabase environment variables below for Production, Preview, and Development.
-6. Trigger a new deployment (or let the new GitHub commit start one automatically).
+## 2. Create the database tables
 
-### Required environment variables
+Open **Databases → Create database** and set database ID to `wav`.
 
-Copy the names from `.env.example` and enter the values from your Supabase project:
+Create a `profiles` table with Row security enabled and these columns:
 
-| Variable | Value |
+| Column | Type | Required |
+| --- | --- | --- |
+| username | String (24) | Yes |
+| display_name | String (60) | Yes |
+| bio | String (600) | No |
+| avatar_url | String (2048) | No |
+| banner_url | String (2048) | No |
+| city | String (80) | No |
+| country | String (80) | No |
+| website | String (300) | No |
+| instagram | String (300) | No |
+| tiktok | String (300) | No |
+| youtube | String (300) | No |
+| x | String (300) | No |
+
+Add a **unique index** on `username`. In the table permissions, allow **Users → Create**. Public reading and owner-only updates/deletes are assigned to individual rows by the app.
+
+Create a `tracks` table with Row security enabled and these columns:
+
+| Column | Type | Required |
+| --- | --- | --- |
+| user_id | String (36) | Yes |
+| title | String (120) | Yes |
+| description | String (1000) | No |
+| genre | String (60) | No |
+| tags | String (500) | No |
+| audio_url | String (2048) | Yes |
+| artwork_url | String (2048) | No |
+| duration | Integer | No |
+| plays | Integer | Yes, default 0 |
+| likes | Integer | Yes, default 0 |
+| visibility | String (16) | Yes, default public |
+
+In the tracks table permissions, allow **Users → Create**. Public tracks and owner-only edits are assigned row permissions when a track is created. Keep row security on.
+
+## 3. Create the free media bucket
+
+Open **Storage → Create bucket**. Set the bucket ID to `wav-media`, enable **File Security**, and set the maximum file size to **50 MB**. Allow MP3, WAV, FLAC, M4A, AAC, OGG, PNG, JPG, and WEBP. Under bucket permissions, allow **Users → Create**. The app gives uploaded media public read and owner-only update/delete permissions.
+
+## 4. Deploy this exact GitHub repository to Appwrite Sites
+
+1. Open **Sites → Create site → Connect a repository**.
+2. Connect GitHub and choose **soundwavs/soundwav**.
+3. Select branch `main`, root directory `./`, and framework **Next.js**.
+4. Use install command `npm install`, build command `npm run build`, and output directory `./.next`.
+5. Add these environment variables under the Site's Settings → Environment variables:
+
+| Name | Value |
 | --- | --- |
-| `NEXT_PUBLIC_SUPABASE_URL` | Supabase Project URL |
-| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Supabase anon/public key |
+| NEXT_PUBLIC_APPWRITE_ENDPOINT | Your Appwrite API endpoint (e.g. `https://fra.cloud.appwrite.io/v1`) |
+| NEXT_PUBLIC_APPWRITE_PROJECT_ID | Your Appwrite project ID |
+| NEXT_PUBLIC_APPWRITE_DATABASE_ID | `wav` |
+| NEXT_PUBLIC_APPWRITE_PROFILES_TABLE_ID | `profiles` |
+| NEXT_PUBLIC_APPWRITE_TRACKS_TABLE_ID | `tracks` |
+| NEXT_PUBLIC_APPWRITE_MEDIA_BUCKET_ID | `wav-media` |
 
-Never commit real credentials or put a Supabase service-role key in a `NEXT_PUBLIC_*` variable.
+6. Save and deploy. When the deployment succeeds, Appwrite shows **Visit site** and the public production URL. Add that hostname to your Appwrite Web platform in step 1.
+7. Connect the GitHub production branch `main` for automatic deploys on each push.
 
-## Supabase setup
+## Public access (no Vercel login)
 
-1. Create a Supabase project at [supabase.com](https://supabase.com).
-2. Open **SQL Editor** and run the complete `supabase/schema.sql` file.
-3. In **Project Settings → API**, copy the Project URL and anon/public key into Vercel.
-4. In **Authentication → URL Configuration**, set the Site URL to your deployed Vercel URL.
-5. Add local, production, and preview deployment URLs to the allowed Redirect URLs list.
+Share the Appwrite site's primary production domain shown by **Visit site**. Do not share branch-preview URLs; Appwrite documents previews as organization-member-only. The production site is the public one for normal visitors.
 
-The SQL creates the `audio`, `artwork`, and `profile-media` Storage buckets and the related database policies. Uploaded audio and images are stored in Supabase Storage, not in GitHub.
+## Local development
 
-## Run locally
-
-Requirements: Node.js 20.9 or newer.
+Use Node.js 20.9 or newer.
 
 ```bash
 npm install
@@ -44,31 +88,12 @@ cp .env.example .env.local
 npm run dev
 ```
 
-Fill in the Supabase values in `.env.local`, then open [http://localhost:3000](http://localhost:3000).
+Fill in the Appwrite values in `.env.local`.
 
-To run the same checks as GitHub Actions:
+## Free plan limits
 
-```bash
-npm run typecheck
-npm run build
-```
+Appwrite's Free plan currently costs $0 and includes hosted Sites, one TablesDB and one storage bucket per project, 75K monthly active users, 500K database reads, 250K writes, 2 GB storage, and 5 GB bandwidth. Free projects pause after one week of inactivity. Audio streaming can use bandwidth quickly, so keep an eye on usage. See [Appwrite pricing](https://appwrite.io/pricing).
 
-## Project structure
+## Existing Supabase data
 
-```
-app/                  Next.js pages and styles
-components/           Navigation, persistent player, track UI
-lib/                  Supabase client and TypeScript types
-public/               Wav logo and brand assets
-supabase/schema.sql   Database, RLS, and Storage setup
-.env.example          Required environment variable names
-vercel.json           Vercel framework configuration
-```
-
-## Before opening publicly
-
-This is an MVP. Complete and test all account, track ownership, like/unlike, moderation, privacy, copyright/takedown, and abuse-reporting flows before a broad public launch. Only upload audio you own or have permission to distribute. Set storage limits appropriate for your audience and Supabase plan.
-
-## Moving to another repository
-
-The app files are already at this repository's root. To transfer Wav, push or import this repository elsewhere, then import the new repository into Vercel with the Root Directory left blank.
+This code no longer uses Supabase. Existing Supabase users, tracks, and uploaded files are not automatically moved. Existing users will need to create new Wav accounts and audio must be re-uploaded unless the old data is exported and migrated separately.

@@ -34,3 +34,31 @@
 .audio-preview-player{width:100%;height:40px;margin-top:13px;accent-color:#2f8cff}
 .upload-progress-message{display:flex;align-items:center;gap:7px;color:#a9d0ff;font-size:11px;line-height:1.45;margin:12px 0 0}
 @media(max-width:760px){.audio-drop-overlay{padding:14px}.audio-drop-overlay:before{inset:10px;border-radius:12px}.audio-drop-overlay-card{padding:26px 18px}.audio-drop-overlay-card strong{font-size:22px}.drop-zone{min-height:170px}.audio-preview-card{padding:11px}}
+
+/* Wav artist profiles: SoundCloud-inspired layout with blue accents */
+.soundcloud-profile .profile-banner{min-height:260px;border-radius:7px;background:linear-gradient(112deg,#081a31 0%,#123e70 48%,#287ed1 100%);position:relative;overflow:hidden;isolation:isolate}
+.soundcloud-profile .profile-banner-glow{position:absolute;z-index:-1;width:540px;height:300px;right:3%;top:-85px;border:1px solid #b8dcff35;border-radius:50%;box-shadow:0 0 0 35px #b8dcff0b,0 0 0 75px #b8dcff08}
+.soundcloud-profile .profile-avatar{border:4px solid #a8d5ff;background:linear-gradient(145deg,#153d68,#348ee7);box-shadow:0 8px 28px #00172c88}
+.soundcloud-profile .profile-name-tag{background:#071a30;color:white;box-shadow:0 4px 18px #00162b55}
+.soundcloud-profile .profile-edit-button{background:#0b2440;border:1px solid #6ab5ff;color:#e8f5ff}
+.soundcloud-profile .profile-nav{border-color:#24517d}
+.soundcloud-profile .profile-tabs button.active{border-color:#398ee8;color:#7dbdff}
+.soundcloud-profile .profile-action{background:#142d49;border:1px solid #255b8a;color:#d9edff}
+.soundcloud-profile .profile-stat{color:#55a7ff}
+.soundcloud-profile .artist-about-panel{background:#121b26;border:1px solid #204264;border-radius:7px;padding:18px 20px;margin-bottom:22px}
+.soundcloud-profile .artist-about-panel p{color:#d0deed;font-size:13px;line-height:1.75;margin:10px 0 0;white-space:pre-wrap}
+.soundcloud-profile .profile-location{display:flex;align-items:center;gap:5px;color:#d6eaff;font-size:12px}
+.soundcloud-profile .profile-location-line{display:flex;align-items:center;gap:7px}
+.soundcloud-profile .profile-social-card a{display:flex;align-items:center;gap:9px;color:#c9e4ff;padding:10px 0;border-bottom:1px solid #2a3c50;font-size:12px}
+.soundcloud-profile .profile-social-card a:last-child{border-bottom:0;padding-bottom:0}
+.soundcloud-profile .profile-social-card a span{margin-left:auto;color:#69b4ff}
+.profile-editor{gap:17px}
+.profile-editor-heading{display:flex;align-items:center;justify-content:space-between;margin:2px 0 6px}
+.profile-editor-heading h2{font:700 20px 'Space Grotesk',sans-serif;margin:7px 0 4px}
+.profile-editor-heading p{font-size:12px;color:var(--muted);margin:0}
+.profile-editor-icon{width:42px;height:42px;border-radius:10px;display:grid;place-items:center;background:#173757;color:#80bdff}
+.profile-editor-divider{height:1px;background:#303a46;margin:9px 0}
+.profile-editor label>span{display:inline-flex;align-items:center;gap:6px}
+.settings-save{align-self:flex-start;min-width:180px}
+.settings-view-link{margin-top:18px}
+@media(max-width:760px){.soundcloud-profile .profile-banner{min-height:210px}.profile-editor-heading{gap:14px}.profile-editor-icon{width:36px;height:36px;flex:none}}
