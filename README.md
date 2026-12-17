@@ -30,7 +30,7 @@ Create a `profiles` table with Row security enabled and these columns:
 | youtube | String (300) | No |
 | x | String (300) | No |
 
-Add a **unique index** on `username`. In the table permissions, allow **Users → Create**. Public reading and owner-only updates/deletes are assigned to individual rows by the app.
+Add a **unique index** on `username`. In table permissions, grant **Any → Read** and **Users → Create**. Keep Row security enabled; row-level permissions in the app restrict profile updates/deletes to each profile owner. All profile fields on a public artist page are visible to visitors.
 
 Create a `tracks` table with Row security enabled and these columns:
 
@@ -48,7 +48,7 @@ Create a `tracks` table with Row security enabled and these columns:
 | likes | Integer | Yes, default 0 |
 | visibility | String (16) | Yes, default public |
 
-In the tracks table permissions, allow **Users → Create**. Public tracks and owner-only edits are assigned row permissions when a track is created. Keep row security on.
+In the tracks table permissions, grant **Any → Read** and **Users → Create**. Keep Row security enabled. Track uploads from this version are public; row-level permissions restrict edits/deletes to the artist who uploaded each track.
 
 ## 3. Create the free media bucket
 
@@ -96,4 +96,4 @@ Appwrite's Free plan currently costs $0 and includes hosted Sites, one TablesDB 
 
 ## Existing Supabase data
 
-This code no longer uses Supabase. Existing Supabase users, tracks, and uploaded files are not automatically moved. Existing users will need to create new Wav accounts and audio must be re-uploaded unless the old data is exported and migrated separately.
+This code no longer uses Supabase or Vercel. Existing Supabase users, tracks, and uploaded files are not automatically moved. Existing users will need to create new Wav accounts and audio must be re-uploaded unless the old data is exported and migrated separately. Only the site owner needs an Appwrite account to create and deploy the Appwrite project; normal visitors do not need any Appwrite or Vercel login.
