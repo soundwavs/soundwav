@@ -1,15 +1,15 @@
 "use client";
-
 import { createContext, useContext, useEffect, useMemo, useState } from "react";
-import type { User } from "@supabase/supabase-js";
-import { supabase } from "@/lib/supabase";
-import type { Profile, Track } from "@/lib/types";
+import { account } from "@/lib/appwrite";
+import { getProfileById } from "@/lib/data";
+import type { Profile, Track, WavUser } from "@/lib/types";
 
 type AppContextType = {
-  user: User | null;
+  user: WavUser | null;
   profile: Profile | null;
   authLoading: boolean;
   refreshProfile: () => Promise<void>;
+  signOutUser: () => Promise<void>;
   activeTrack: Track | null;
   recentTracks: Track[];
   playTrack: (track: Track) => void;
@@ -17,21 +17,44 @@ type AppContextType = {
   pendingAudioFile: File | null;
   setPendingAudioFile: (file: File | null) => void;
 };
-
 const AppContext = createContext<AppContextType | null>(null);
 
 export function AppProviders({ children }: { children: React.ReactNode }) {
-  const [user, setUser] = useState<User | null>(null);
+  const [user, setUser] = useState<WavUser | null>(null);
   const [profile, setProfile] = useState<Profile | null>(null);
   const [authLoading, setAuthLoading] = useState(true);
   const [activeTrack, setActiveTrack] = useState<Track | null>(null);
   const [recentTracks, setRecentTracks] = useState<Track[]>([]);
   const [pendingAudioFile, setPendingAudioFile] = useState<File | null>(null);
 
+  const loadUser = async () => {
+    if (!account) {
+      setUser(null);
+      setProfile(null);
+      setAuthLoading(false);
+      return;
+    }
+    try {
+      const current = await account.get();
+      setUser({ id: current.$id, email: current.email || null, displayName: current.name || null });
+      setProfile(await getProfileById(current.$id));
+    } catch {
+      setUser(null);
+      setProfile(null);
+    } finally {
+      setAuthLoading(false);
+    }
+  };
+
   const refreshProfile = async () => {
-    if (!supabase || !user) return;
-    const { data } = await supabase.from("profiles").select("*").eq("id", user.id).maybeSingle();
-    setProfile((data as Profile | null) ?? null);
+    if (!user) return;
+    setProfile(await getProfileById(user.id));
+  };
+
+  const signOutUser = async () => {
+    if (account) await account.deleteSession({ sessionId: "current" });
+    setUser(null);
+    setProfile(null);
   };
 
   useEffect(() => {
@@ -44,41 +67,26 @@ export function AppProviders({ children }: { children: React.ReactNode }) {
   }, []);
 
   useEffect(() => {
-    if (!supabase) {
-      setAuthLoading(false);
-      return;
-    }
-    supabase.auth.getSession().then(({ data }) => {
-      setUser(data.session?.user ?? null);
-      setAuthLoading(false);
-    });
-    const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
-      setUser(session?.user ?? null);
-      if (!session?.user) setProfile(null);
-      setAuthLoading(false);
-    });
-    return () => listener.subscription.unsubscribe();
+    let active = true;
+    const sync = async () => { if (active) await loadUser(); };
+    void sync();
+    window.addEventListener("soundwav-auth-changed", sync);
+    window.addEventListener("soundwav-profile-changed", sync);
+    return () => {
+      active = false;
+      window.removeEventListener("soundwav-auth-changed", sync);
+      window.removeEventListener("soundwav-profile-changed", sync);
+    };
   }, []);
 
-  useEffect(() => {
-    let cancelled = false;
-    const load = async () => {
-      if (!supabase || !user) { setProfile(null); return; }
-      const { data } = await supabase.from("profiles").select("*").eq("id", user.id).maybeSingle();
-      if (!cancelled) setProfile((data as Profile | null) ?? null);
-    };
-    load();
-    return () => { cancelled = true; };
-  }, [user]);
-
   const value = useMemo<AppContextType>(() => ({
-    user, profile, authLoading, refreshProfile,
+    user, profile, authLoading, refreshProfile, signOutUser,
     activeTrack, recentTracks, pendingAudioFile, setPendingAudioFile,
     playTrack: (track) => {
       setActiveTrack(track);
       setRecentTracks((current) => {
         const next = [track, ...current.filter((item) => item.id !== track.id)].slice(0, 8);
-        try { window.localStorage.setItem("soundwav-recent-tracks", JSON.stringify(next)); } catch { /* storage may be disabled */ }
+        try { window.localStorage.setItem("soundwav-recent-tracks", JSON.stringify(next)); } catch { /* optional history */ }
         return next;
       });
     },
