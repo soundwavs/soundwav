@@ -14,6 +14,8 @@ type AppContextType = {
   recentTracks: Track[];
   playTrack: (track: Track) => void;
   clearTrack: () => void;
+  pendingAudioFile: File | null;
+  setPendingAudioFile: (file: File | null) => void;
 };
 
 const AppContext = createContext<AppContextType | null>(null);
@@ -24,6 +26,7 @@ export function AppProviders({ children }: { children: React.ReactNode }) {
   const [authLoading, setAuthLoading] = useState(true);
   const [activeTrack, setActiveTrack] = useState<Track | null>(null);
   const [recentTracks, setRecentTracks] = useState<Track[]>([]);
+  const [pendingAudioFile, setPendingAudioFile] = useState<File | null>(null);
 
   const refreshProfile = async () => {
     if (!supabase || !user) return;
@@ -70,7 +73,7 @@ export function AppProviders({ children }: { children: React.ReactNode }) {
 
   const value = useMemo<AppContextType>(() => ({
     user, profile, authLoading, refreshProfile,
-    activeTrack, recentTracks,
+    activeTrack, recentTracks, pendingAudioFile, setPendingAudioFile,
     playTrack: (track) => {
       setActiveTrack(track);
       setRecentTracks((current) => {
@@ -80,7 +83,7 @@ export function AppProviders({ children }: { children: React.ReactNode }) {
       });
     },
     clearTrack: () => setActiveTrack(null),
-  }), [user, profile, authLoading, activeTrack, recentTracks]);
+  }), [user, profile, authLoading, activeTrack, recentTracks, pendingAudioFile]);
 
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>;
 }
